@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Sweet Dreams Merge v3</title>
+<style>
+  :root{--ink:#4a3b63;--cream:#fff8ec;--pink:#ef9fb0;--lav:#b6a5dd;--line:#e6d6c0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:#2b2450 url(a/board_bg.webp) center/cover;display:flex;flex-direction:column;align-items:center;height:100dvh}
+  header{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 4px}
+  .pill{display:flex;align-items:center;gap:6px;background:var(--cream);border-radius:999px;padding:4px 14px 4px 6px;font-weight:800;font-size:18px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  .pill img{width:28px;height:28px}
+  .hb{display:flex;gap:7px}
+  .ib{height:40px;min-width:40px;border:0;border-radius:14px;background:var(--cream);box-shadow:0 2px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);padding:0 10px}
+  .ib svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ib.glow{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 2px 0 rgba(0,0,0,.15),0 0 0 0 rgba(255,214,120,.9)}50%{box-shadow:0 2px 0 rgba(0,0,0,.15),0 0 0 8px rgba(255,214,120,0)}}
+  #orders{width:100%;max-width:520px;display:flex;gap:8px;padding:6px 12px}
+  .ord{flex:1;background:var(--cream);border-radius:18px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;position:relative;min-height:122px;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .2s}
+  .ord .fr{height:62px;margin-top:-2px}
+  .ord .want{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .ord .want img{max-width:86%;max-height:86%}
+  .ord .rw{font-weight:800;font-size:14px;display:flex;align-items:center;gap:3px;margin-top:2px}
+  .ord .rw img{width:16px}
+  .ord button{margin-top:4px;font:inherit;font-weight:800;font-size:13px;border:0;border-radius:12px;padding:5px 12px;background:#eee3d3;color:#9b8a7a}
+  .ord.ready{transform:translateY(-3px)}
+  .ord.ready button{background:var(--pink);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+  .ord.ready .want{border-color:var(--pink)}
+  .ord.happy .fr{animation:hop .5s ease-out}
+  @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+  #board{width:min(94vw,470px);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;border-radius:22px;background:rgba(74,59,99,.38);touch-action:none;margin-top:4px}
+  .c{aspect-ratio:1;border-radius:14px;background:rgba(255,248,236,.55);position:relative;display:flex;align-items:center;justify-content:center}
+  .c.pick{outline:3px solid var(--pink);outline-offset:-3px}
+  .c.want{background:rgba(255,226,150,.75)}
+  .c img{max-width:82%;max-height:82%;pointer-events:none;-webkit-user-drag:none}
+  .c .lv{position:absolute;right:4px;bottom:2px;font-size:11px;font-weight:800;background:rgba(255,255,255,.85);border-radius:8px;padding:0 5px}
+  .pop img{animation:pop .35s ease-out}.new img{animation:drop .3s ease-out}
+  @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+  @keyframes drop{0%{transform:translateY(-30px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+  #ghost{position:fixed;pointer-events:none;width:72px;height:72px;display:none;z-index:9;transform:translate(-50%,-50%)}
+  #ghost img{width:100%;height:100%;object-fit:contain}
+  .bar{display:flex;gap:10px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);align-items:center}
+  #jar{font:inherit;font-weight:800;font-size:18px;border:0;border-radius:999px;padding:10px 26px 10px 14px;background:var(--pink);color:#fff;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #c97b8f}
+  #jar img{width:40px;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+  #jar:active{transform:translateY(2px);box-shadow:0 1px 0 #c97b8f}
+  .fly{position:fixed;z-index:50;pointer-events:none;width:56px;height:56px;transition:all .55s cubic-bezier(.4,1.4,.6,1)}
+  .fly img{width:100%;height:100%;object-fit:contain}
+  /* village */
+  #village{position:fixed;inset:0;z-index:40;background:#1e1a3e;display:none;flex-direction:column}
+  #village.on{display:flex}
+  #vtop{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px}
+  #scene{position:relative;width:100%;height:min(54dvh,100vw);overflow:hidden;background:#000}
+  #scene .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter 1.2s}
+  #scene .deco{position:absolute;transform:translate(-50%,-100%);transition:opacity .6s,transform .6s}
+  #scene .deco.newd{animation:appear .8s ease-out}
+  @keyframes appear{0%{opacity:0;transform:translate(-50%,-80%) scale(.4)}60%{opacity:1;transform:translate(-50%,-105%) scale(1.1)}100%{transform:translate(-50%,-100%) scale(1)}}
+  #scene .spark{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffe9a6;box-shadow:0 0 12px 4px rgba(255,220,130,.8);animation:tw 2.4s ease-in-out infinite;opacity:0}
+  @keyframes tw{0%,100%{opacity:0}50%{opacity:1}}
+  #story{margin:12px;background:var(--cream);border-radius:20px;padding:14px 16px;font-size:16px;line-height:1.45;font-weight:600;min-height:94px;position:relative}
+  #story .who{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:4px}
+  #story .who img{width:38px;height:38px;object-fit:contain}
+  #chap{color:#fff;font-weight:800;font-size:15px;text-align:center;padding:6px 0 0;opacity:.9}
+  #steps{display:flex;justify-content:center;gap:8px;padding:6px}
+  #steps i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.25)}
+  #steps i.on{background:#ffd76e;box-shadow:0 0 8px #ffd76e}
+  #fix{margin:6px auto 0;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:999px;padding:12px 26px;background:#ffd76e;color:var(--ink);display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #c9a44a}
+  #fix img{width:24px}
+  #fix:disabled{background:#6f6790;color:#cfc8e6;box-shadow:none}
+  #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);background:var(--cream);border-radius:22px;padding:16px 20px;font-weight:800;font-size:17px;text-align:center;opacity:0;transition:all .3s;pointer-events:none;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:80vw}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #toast img{display:block;margin:0 auto 6px;height:70px}
+</style>
+</head>
+<body>
+<header>
+  <div class="pill"><img src="a/m0.webp" alt=""><span id="stars">0</span></div>
+  <div class="hb">
+    <button class="ib" id="bVillage"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>Dreamland</button>
+    <button class="ib" id="bSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  </div>
+</header>
+<div id="orders"></div>
+<div id="board"></div>
+<div class="bar"><button id="jar"><img src="a/m2.webp" alt="">Dream jar</button></div>
+<div id="ghost"><img alt=""></div>
+<div id="village">
+  <div id="vtop"><button class="ib" id="bBack"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="pill"><img src="a/m0.webp" alt=""><span id="stars2">0</span></div></div>
+  <div id="scene"><img class="bgi" id="sbg" alt=""></div>
+  <div id="chap"></div><div id="steps"></div>
+  <button id="fix"></button>
+  <div id="story"></div>
+</div>
+<div id="toast"></div>
+<script src="../sfx/sfx.js"></script>
+<script>
+const N=10, COLS=5, ROWS=6, CELLS=COLS*ROWS;
+const NAMES=['Little star','Star trio','Star jar','Sleepy moon','Moon in a nightcap','Moon lamp','Music box','Moon boat bed','Dream balloon','Dream treehouse'];
+const FR=['Bear','Sheep','Otter','Mouse','Koala','Red panda','Seal pup','Beluga','Alpaca','Cat','Puppy','Bunny','Duckling','Hedgehog'];
+const im=l=>`a/m${l}.webp`, fim=f=>`a/f${f+1}.webp`;
+// Dreamland story: 8 places, 3 fixes each. Each fix puts a dream thing back and lights the place up.
+const CH=[
+ {bg:'bg01',name:'Starry Meadow',f:0, lines:['The Sleepy Moon sneezed and all the dream lights of Dreamland went out!','Bear: "The meadow is so dark. Can you help me hang the stars again?"','Bear: "Look! The meadow is glowing. Thank you, friend!"'], deco:[[0,22,48,10],[1,70,44,12],[2,46,86,14]]},
+ {bg:'bg02',name:'Cloud Sea',f:7, lines:['Beluga floats up from the cloud sea, a little worried.','Beluga: "The clouds feel cold without moonlight."','Beluga: "Soft and warm again. Let\'s go to the hill town!"'], deco:[[3,24,62,14],[5,74,66,15],[8,50,46,17]]},
+ {bg:'bg03',name:'Hill Town',f:9, lines:['The little houses on the hill are sleeping in the dark.','Cat: "Our windows need their night lights back."','Cat: "Every window is shining. Purr-fect!"'], deco:[[5,20,86,14],[6,52,88,12],[2,82,86,12]]},
+ {bg:'bg04',name:'The Moon',f:13, lines:['You visit the Sleepy Moon. It is still sniffling.','Hedgehog: "A cozy nightcap and a music box will help it rest."','The Moon yawns and smiles. Its glow is coming back!'], deco:[[4,30,80,17],[6,70,82,14],[3,50,40,13]]},
+ {bg:'bg05',name:'Moonlit Beach',f:2, lines:['Waves whisper on the moonlit beach.','Otter: "My moon boat bed drifted away!"','Otter: "Now I can float to sleep. Thank you!"'], deco:[[7,34,92,20],[1,74,52,11],[0,18,40,9]]},
+ {bg:'bg06',name:'Sunset Hill',f:11, lines:['The sky over Sunset Hill turns sleepy pink.','Bunny: "I want to ride a dream balloon over the hill."','Bunny: "Wheee! I can see all of Dreamland!"'], deco:[[8,70,50,22],[2,22,90,13],[5,46,92,14]]},
+ {bg:'bg07',name:'Cozy Room',f:1, lines:['Back home, the cozy room is waiting for bedtime.','Sheep: "A moon lamp and a music box, please."','Sheep: "Now it is the coziest room in Dreamland."'], deco:[[5,24,82,16],[6,74,84,13],[4,50,86,15]]},
+ {bg:'bg08',name:'Treehouse Attic',f:3, lines:['Up in the attic, a big dream is growing.','Mouse: "Let\'s build the Dream Treehouse together!"','All of Dreamland is shining again. Sweet dreams, everyone!'], deco:[[9,50,92,30],[3,20,60,12],[8,82,58,16]]}
+];
+let S={g:Array(CELLS).fill(-1), stars:0, ch:0, step:0, orders:[], seen:[true], done:false};
+try{ const s=JSON.parse(localStorage.getItem('sd_merge3')||'null'); if(s&&s.g&&s.g.length===CELLS) S=s; }catch(e){}
+const save=()=>{ try{ localStorage.setItem('sd_merge3',JSON.stringify(S)); }catch(e){} };
+const board=document.getElementById('board'), ordersEl=document.getElementById('orders');
+for(let i=0;i<CELLS;i++){ const c=document.createElement('div'); c.className='c'; c.dataset.i=i; board.appendChild(c); }
+const cells=[...board.children]; const fx={};
+function mark(i,cls){ fx[i]=cls; setTimeout(()=>{ if(fx[i]===cls) delete fx[i]; draw(i); },420); }
+let pick=-1;
+function wanted(){ return new Set(S.orders.map(o=>o.l)); }
+function draw(i){
+  const c=cells[i], l=S.g[i], w=wanted();
+  c.className='c'+(fx[i]?' '+fx[i]:'')+(pick===i?' pick':'')+(l>=0&&w.has(l)?' want':'');
+  const key=l+'|'+(fx[i]||''); if(c._k===key) return; c._k=key;
+  c.innerHTML=l<0?'':`<img src="${im(l)}" alt=""><span class="lv">${l+1}</span>`;
+}
+function drawAll(){ cells.forEach((_,i)=>draw(i)); document.getElementById('stars').textContent=S.stars; document.getElementById('stars2').textContent=S.stars; drawOrders(); villageBtn(); }
+function maxLevel(){ return Math.min(2+S.ch, 8); }
+function reward(l){ return [1,3,5,8,12,18,26,36,48,60][l]; }
+function newOrder(){
+  const used=new Set(S.orders.map(o=>o.f)); let f; do{ f=Math.floor(Math.random()*14); }while(used.has(f));
+  const hi=maxLevel(), lo=Math.max(1,hi-3); const l=lo+Math.floor(Math.random()*(hi-lo+1));
+  return {f,l,id:Math.random().toString(36).slice(2,7)};
+}
+function fillOrders(){ while(S.orders.length<3) S.orders.push(newOrder()); }
+function drawOrders(){
+  ordersEl.innerHTML='';
+  S.orders.forEach((o,k)=>{
+    const have=S.g.indexOf(o.l)>=0, d=document.createElement('div');
+    d.className='ord'+(have?' ready':''); d.id='ord'+o.id;
+    d.innerHTML=`<img class="fr" src="${fim(o.f)}" alt=""><div class="want"><img src="${im(o.l)}" alt=""></div><div class="rw"><img src="a/m0.webp" alt="">${reward(o.l)}</div><button>${have?'Give':'Need lv '+(o.l+1)}</button>`;
+    d.querySelector('button').onclick=()=>give(k); ordersEl.appendChild(d);
+  });
+}
+function flyTo(src, fromEl, toEl, cb){
+  const a=fromEl.getBoundingClientRect(), b=toEl.getBoundingClientRect(), f=document.createElement('div');
+  f.className='fly'; f.innerHTML=`<img src="${src}" alt="">`; f.style.left=(a.left+a.width/2-28)+'px'; f.style.top=(a.top+a.height/2-28)+'px';
+  document.body.appendChild(f); requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.left=(b.left+b.width/2-28)+'px'; f.style.top=(b.top+b.height/2-28)+'px'; f.style.transform='scale(.6)'; }));
+  setTimeout(()=>{ f.remove(); cb&&cb(); },560);
+}
+function give(k){
+  const o=S.orders[k], i=S.g.indexOf(o.l); if(i<0){ SFX.play('nope',.4); return; }
+  const card=document.getElementById('ord'+o.id);
+  S.g[i]=-1; draw(i); SFX.play('pick',.5);
+  flyTo(im(o.l), cells[i], card.querySelector('.want'), ()=>{
+    card.classList.add('happy'); SFX.play('done',.6);
+    const n=reward(o.l);
+    flyTo('a/m0.webp', card, document.querySelector('header .pill'), ()=>{ S.stars+=n; SFX.play('star',.55); S.orders.splice(S.orders.indexOf(o),1); S.orders.push(newOrder()); save(); drawAll(); });
+  });
+}
+function empties(){ return S.g.map((v,i)=>v<0?i:-1).filter(i=>i>=0); }
+document.getElementById('jar').onclick=()=>{
+  const e=empties(); if(!e.length){ SFX.play('nope',.5); toast('The board is full. Merge or give something away!'); return; }
+  const i=e[Math.floor(Math.random()*e.length)]; S.g[i]=Math.random()<.8?0:1; mark(i,'new'); SFX.play('drop',.55); draw(i); drawOrders(); save();
+};
+function act(from,to){
+  if(from===to) return; const a=S.g[from], b=S.g[to]; if(a<0) return;
+  if(b<0){ S.g[to]=a; S.g[from]=-1; SFX.play('place',.45); draw(from); draw(to); save(); return; }
+  if(a===b && a<N-1){ const l=a+1; S.g[to]=l; S.g[from]=-1; mark(to,'pop'); SFX.play('pop',.6,.9+l*.05);
+    const first=!S.seen[l]; S.seen[l]=true; save(); drawAll(); if(first) setTimeout(()=>{ SFX.play('sparkle',.5); toast(`<img src="${im(l)}">New: ${NAMES[l]}!`); },250); return; }
+  S.g[to]=a; S.g[from]=b; SFX.play('place',.4); draw(from); draw(to); save();
+}
+// pointer: drag or tap-tap
+const ghost=document.getElementById('ghost'); let drag=null;
+board.addEventListener('pointerdown',e=>{ const c=e.target.closest('.c'); if(!c) return; e.preventDefault(); drag={i:+c.dataset.i,x:e.clientX,y:e.clientY,moved:false}; });
+window.addEventListener('pointermove',e=>{ if(!drag||S.g[drag.i]<0) return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){ drag.moved=true; ghost.querySelector('img').src=im(S.g[drag.i]); ghost.style.display='block'; cells[drag.i].style.opacity=.35; SFX.play('pick',.35); }
+  if(drag.moved){ ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; } });
+window.addEventListener('pointerup',e=>{ if(!drag) return; const d=drag; drag=null; ghost.style.display='none'; cells[d.i].style.opacity='';
+  if(d.moved){ const el=document.elementFromPoint(e.clientX,e.clientY), c=el&&el.closest?el.closest('.c'):null; if(c) act(d.i,+c.dataset.i); pick=-1; drawAll(); return; }
+  if(pick<0){ if(S.g[d.i]>=0){ pick=d.i; SFX.play('pick',.3); draw(d.i); } } else { const p=pick; pick=-1; draw(p); act(p,d.i); draw(d.i); } });
+// toast
+const T=document.getElementById('toast'); function toast(h){ T.innerHTML=h; T.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>T.classList.remove('on'),1500); }
+// ---- Dreamland village ----
+const V=document.getElementById('village'), scene=document.getElementById('scene');
+function cost(){ return 8+S.ch*6+S.step*3; }
+function villageBtn(){ const b=document.getElementById('bVillage'); b.classList.toggle('glow', !S.done && S.stars>=cost()); }
+function drawVillage(newStep){
+  const c=CH[Math.min(S.ch,CH.length-1)], steps=S.done?3:S.step;
+  document.getElementById('sbg').src=`a/${c.bg}.webp`;
+  document.getElementById('sbg').style.filter=`brightness(${.38+steps*.2}) saturate(${.35+steps*.22})`;
+  scene.querySelectorAll('.deco,.spark').forEach(x=>x.remove());
+  c.deco.slice(0,steps).forEach(([l,x,y,w],k)=>{ const d=document.createElement('img'); d.className='deco'+(k===newStep?' newd':''); d.src=im(l); d.style.left=x+'%'; d.style.top=y+'%'; d.style.width=w+'%'; scene.appendChild(d); });
+  for(let k=0;k<steps*5;k++){ const s=document.createElement('i'); s.className='spark'; s.style.left=(5+Math.random()*90)+'%'; s.style.top=(5+Math.random()*45)+'%'; s.style.animationDelay=(Math.random()*2.4)+'s'; scene.appendChild(s); }
+  document.getElementById('chap').textContent=S.done?'Dreamland is shining!':`Chapter ${S.ch+1} of ${CH.length} · ${c.name}`;
+  document.getElementById('steps').innerHTML=[0,1,2].map(k=>`<i class="${k<steps?'on':''}"></i>`).join('');
+  const line=S.done?CH[7].lines[2]:c.lines[Math.min(steps,2)];
+  document.getElementById('story').innerHTML=`<div class="who"><img src="${fim(c.f)}" alt="">${FR[c.f]}</div>${line}`;
+  const fb=document.getElementById('fix');
+  if(S.done){ fb.innerHTML='Play again from Chapter 1'; fb.disabled=false; }
+  else { fb.innerHTML=`Light it up <img src="a/m0.webp" alt="">${cost()}`; fb.disabled=S.stars<cost(); }
+  document.getElementById('stars2').textContent=S.stars;
+}
+document.getElementById('fix').onclick=()=>{
+  if(S.done){ S.ch=0; S.step=0; S.done=false; save(); drawVillage(); return; }
+  if(S.stars<cost()){ SFX.play('nope',.4); return; }
+  S.stars-=cost(); const ns=S.step; S.step++; SFX.play('sparkle',.6);
+  if(S.step>=3){ drawVillage(ns); S.step=3; SFX.play('done',.7);
+    setTimeout(()=>{ if(S.ch>=CH.length-1){ S.done=true; toast(`<img src="${im(9)}">All of Dreamland is shining!`); }
+      else { S.ch++; S.step=0; toast(`<img src="${fim(CH[S.ch].f)}">New place: ${CH[S.ch].name}`); }
+      save(); drawVillage(); drawAll(); },1600);
+  } else drawVillage(ns);
+  save(); drawAll();
+};
+document.getElementById('bVillage').onclick=()=>{ V.classList.add('on'); drawVillage(); SFX.play('open',.5); };
+document.getElementById('bBack').onclick=()=>{ V.classList.remove('on'); SFX.play('open',.4,.9); drawAll(); };
+function soundIcon(){ document.getElementById('sw').style.display=SFX.on?'':'none'; }
+document.getElementById('bSound').onclick=()=>{ SFX.toggle(); soundIcon(); };
+fillOrders();
+if(!S.g.some(v=>v>=0)){ for(let k=0;k<6;k++){ const e=empties(); S.g[e[Math.floor(Math.random()*e.length)]]=k<4?0:1; } }
+save(); drawAll(); soundIcon();
+if(S.ch===0&&S.step===0&&S.stars===0) setTimeout(()=>{ V.classList.add('on'); drawVillage(); },300);
+window.__ready=true;
+</script>
+</body>
+</html>
