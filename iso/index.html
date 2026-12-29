@@ -16,6 +16,7 @@
   header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 2px}
   .badge{white-space:nowrap;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:17px;letter-spacing:.2px;background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:6px 12px;box-shadow:0 2px 0 var(--line)}
   .tools{display:flex;gap:7px}
+  @media (max-width:430px){ header{padding-left:8px;padding-right:8px} .badge{font-size:14px;padding:5px 8px} .tools{gap:5px} .ib{width:36px;height:36px;border-radius:12px} }
   .ib{width:40px;height:40px;border-radius:13px;border:2px solid var(--line);background:var(--cream);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 var(--line);cursor:pointer;padding:0}
   .ib svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .ib.on{background:#ffe7a8}
@@ -66,17 +67,18 @@
 </head>
 <body>
 <header>
-  <div class="badge">Sweet Dreams Room</div>
+  <div class="badge" id="ttl">Sweet Dreams Room</div>
   <div class="tools">
     <button class="ib" id="bNight" aria-label="Night"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
     <button class="ib" id="bSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
     <button class="ib" id="bPhoto" aria-label="Save picture"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+    <button class="ib" id="bLang" aria-label="Language" style="font-weight:800;font-size:13px;width:auto;padding:0 10px">한</button>
     <button class="ib" id="bClear" aria-label="Clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
   </div>
 </header>
 <div id="stageWrap"><div id="stage"><img class="bg" src="a/iso_room.webp" alt=""><div id="layer"></div><div id="night"></div></div>
   <div id="ctl">
-    <button id="cFlip" aria-label="Flip"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+    <button id="cFlip" aria-label="Rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
     <button id="cSmall" aria-label="Smaller"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
     <button id="cBig" aria-label="Bigger"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
     <button id="cDel" aria-label="Remove"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -94,7 +96,12 @@ const RW=M.room.w, RH=M.room.h;
 const B={x:521,y:455}, L={x:11,y:705}, R={x:1052,y:750}, BT={x:523,y:13}, LT={x:12,y:315}, RT={x:1052,y:318};
 const SK={L:Math.atan2(B.y-L.y,B.x-L.x), R:Math.atan2(R.y-B.y,R.x-B.x)}; // wall slopes
 const SCALE={iso:.7, small:.34, wall:.34, friends:.64, classic:.78};
-const GROUPS=[['iso','45° furniture'],['small','Little things'],['wall','Wall'],['friends','Friends'],['classic','Classic furniture']];
+let LANG='en'; try{ LANG=localStorage.getItem('ln_lang')||((navigator.language||'').startsWith('ko')?'ko':'en'); }catch(e){}
+const TX={en:{title:'Sweet Dreams Room',g:['45° furniture','Little things','Wall','Friends','Classic furniture'],saved:'Picture saved',cleared:'Room cleared',start:'Tap a sticker below to place it',btn:'한'},
+          ko:{title:'꿈나라 방 꾸미기',g:['45도 가구','작은 소품','벽','친구들','기본 가구'],saved:'사진을 저장했어요',cleared:'방을 비웠어요',start:'아래 스티커를 눌러 방에 놓아 보세요',btn:'EN'}};
+const t=k=>TX[LANG][k];
+const GKEYS=['iso','small','wall','friends','classic'];
+let GROUPS=GKEYS.map((g,i)=>[g,TX[LANG].g[i]]);
 const ITEMS={}; for(const g in M.groups) for(const it of M.groups[g]){ it.g=g; ITEMS[it.id]=it; }
 const stage=document.getElementById('stage'), layer=document.getElementById('layer'), wrap=document.getElementById('stageWrap');
 let K=1, OX=0, OY=0;
@@ -228,7 +235,7 @@ const toast=t=>{ const x=document.getElementById('toast'); x.textContent=t; x.st
 function soundIcon(){ document.getElementById('sw').style.display=SFX.on?'':'none'; document.getElementById('bSound').classList.toggle('on',SFX.on); }
 document.getElementById('bSound').onclick=()=>{ SFX.toggle(); soundIcon(); };
 document.getElementById('bNight').onclick=()=>{ S.night=!S.night; renderAll(); SFX.play('toggle',.6); save(); };
-document.getElementById('bClear').onclick=()=>{ if(!S.items.length) return; S.items=[]; sel=null; renderAll(); SFX.play('nope',.5); save(); toast('Room cleared'); };
+document.getElementById('bClear').onclick=()=>{ if(!S.items.length) return; S.items=[]; sel=null; renderAll(); SFX.play('nope',.5); save(); toast(t('cleared')); };
 document.getElementById('bPhoto').onclick=async()=>{
   SFX.play('star',.6);
   const c=document.createElement('canvas'); c.width=RW; c.height=RH; const x=c.getContext('2d');
@@ -244,11 +251,13 @@ document.getElementById('bPhoto').onclick=async()=>{
   if(S.night){ x.globalCompositeOperation='multiply'; x.globalAlpha=.55; x.fillStyle='#1d1a4a'; x.fillRect(0,0,RW,RH); x.globalAlpha=1; x.globalCompositeOperation='source-over'; }
   c.toBlob(async b=>{ const f=new File([b],'sweet-dreams-room.png',{type:'image/png'});
     try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){}
-    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sweet-dreams-room.png'; a.click(); toast('Picture saved'); },'image/png');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sweet-dreams-room.png'; a.click(); toast(t('saved')); },'image/png');
 };
 window.addEventListener('resize',fit);
-drawTabs(); drawGrid(); renderAll(); fit(); soundIcon();
-if(!S.items.length) toast('Tap a sticker below to place it');
+function applyLang(){ GROUPS=GKEYS.map((g,i)=>[g,TX[LANG].g[i]]); document.getElementById('ttl').textContent=t('title'); document.getElementById('bLang').textContent=t('btn'); document.title=t('title'); document.documentElement.lang=LANG; drawTabs(); }
+document.getElementById('bLang').onclick=()=>{ LANG=LANG==='en'?'ko':'en'; try{localStorage.setItem('ln_lang',LANG);}catch(e){} applyLang(); SFX.play('toggle',.5); };
+applyLang(); drawGrid(); renderAll(); fit(); soundIcon();
+if(!S.items.length) toast(t('start'));
 window.__ready=true;
 })();
 </script>
