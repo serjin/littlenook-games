@@ -2,8 +2,8 @@
 const SFX = (() => {
   const names = ['place','pick','pop','star','done','open','nope','drop','toggle','sparkle'];
   const base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/sfx\.js.*$/, '') : '../sfx/';
-  let ctx = null, buf = {}, on = true, loading = null;
-  try { on = localStorage.getItem('ln_sound') !== 'off'; } catch (e) {}
+  let ctx = null, buf = {}, on = false, loading = null;
+  try { on = localStorage.getItem('ln_sound2') === 'on'; } catch (e) {}  // 12/29 Jin: sound OFF by default
   function load() {
     if (loading) return loading;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return Promise.resolve(); }
@@ -24,6 +24,6 @@ const SFX = (() => {
   return {
     play,
     get on() { return on; },
-    toggle() { on = !on; try { localStorage.setItem('ln_sound', on ? 'on' : 'off'); } catch (e) {} if (on) { unlock(); setTimeout(() => play('toggle'), 60); } return on; }
+    toggle() { on = !on; try { localStorage.setItem('ln_sound2', on ? 'on' : 'off'); } catch (e) {} if (on) { unlock(); setTimeout(() => play('toggle'), 60); } return on; }
   };
 })();
