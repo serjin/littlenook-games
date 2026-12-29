@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Dreamland Hotel v3</title>
+<style>
+  :root{--ink:#4a3b63;--cream:#fff8ec;--pink:#ef9fb0;--line:#e6d6c0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;background:#28245a;display:flex;flex-direction:column;height:100dvh}
+  header{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;z-index:5}
+  .pill{display:flex;align-items:center;gap:6px;background:var(--cream);border-radius:999px;padding:4px 14px 4px 6px;font-weight:800;font-size:18px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .pill img{width:28px;height:28px}
+  .hb{display:flex;gap:7px}
+  .ib{height:40px;min-width:40px;border:0;border-radius:14px;background:var(--cream);box-shadow:0 2px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);padding:0 10px}
+  .ib svg{width:21px;height:21px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #wrap{flex:1;position:relative;min-height:0}
+  #st{position:absolute;left:50%;top:0;width:1024px;height:1536px;transform-origin:50% 0}
+  #st .bg{position:absolute;inset:0;width:100%;height:100%}
+  .room{position:absolute;border-radius:10px;cursor:pointer}
+  .room .night{position:absolute;inset:0;background:rgba(28,26,80,.5);opacity:0;transition:opacity 1s;border-radius:8px;pointer-events:none}
+  .room.sleep .night{opacity:1}
+  .room.free.pickme{outline:6px dashed #ffd76e;outline-offset:-10px;animation:blink 1s infinite}
+  @keyframes blink{50%{outline-color:rgba(255,215,110,.35)}}
+  .room .lock{position:absolute;inset:0;background:rgba(40,30,70,.62);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:34px;gap:10px}
+  .room .lock button{font:inherit;font-size:30px;font-weight:800;border:0;border-radius:999px;padding:12px 28px;background:#ffd76e;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .room .lock img{width:36px}
+  .room .bar{position:absolute;left:12%;right:12%;bottom:26px;height:14px;border-radius:9px;background:rgba(255,255,255,.55);overflow:hidden;display:none}
+  .room.sleep .bar{display:block}
+  .room .bar i{display:block;height:100%;width:0;background:#b6a5dd}
+  .room .ready{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:var(--pink);color:#fff;font-weight:800;font-size:30px;border-radius:22px;padding:8px 20px;display:none;align-items:center;gap:8px;animation:bob 1s ease-in-out infinite;white-space:nowrap;box-shadow:0 4px 0 #c97b8f}
+  .room .ready img{width:34px}
+  .room.done .ready{display:flex}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-10px)}}
+  .ch{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:auto}
+  .ch img.b{display:block;width:100%;height:100%;pointer-events:none}
+  .ch.walk img.b{animation:walk .42s ease-in-out infinite}
+  @keyframes walk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+  .ch.sleeping img.b{animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes breathe{0%,100%{transform:rotate(-10deg) scale(1)}50%{transform:rotate(-10deg) scale(1.04,.97)}}
+  .ch.sel img.b{filter:drop-shadow(0 0 10px #ffd76e) drop-shadow(0 0 4px #fff)}
+  .ch .wish{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border-radius:30px;padding:12px 14px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap}
+  .ch .wish i{display:block;width:64px;height:64px;border-radius:18px;border:5px solid #fff;box-shadow:0 0 0 2px #e6d6c0}
+  .ch .wish:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+  .ch .lug{position:absolute;width:60%;left:62%;bottom:0}
+  .zz{position:absolute;width:22px;height:22px;border-radius:50%;border:4px solid rgba(255,255,255,.85);pointer-events:none;animation:zz 2.4s linear infinite}
+  @keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(40px,-110px) scale(1.2)}}
+  #car{position:absolute;width:118px;pointer-events:none;transition:top 1.3s ease-in-out}
+  .fly{position:fixed;z-index:50;pointer-events:none;width:46px;height:46px;transition:all .7s cubic-bezier(.4,1.3,.6,1)}
+  #story{margin:0 12px calc(env(safe-area-inset-bottom) + 10px);background:var(--cream);border-radius:20px;padding:10px 14px;font-size:15px;line-height:1.4;font-weight:600;min-height:72px;display:flex;gap:10px;align-items:center;z-index:5;position:relative}
+  #story img{width:46px;height:56px;object-fit:contain;flex:none}
+  #album{position:fixed;inset:0;background:rgba(30,26,70,.92);z-index:40;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 20px;overflow:auto}
+  #album.on{display:flex}
+  #album h2{color:#fff;margin:6px 0 2px;font-size:20px}
+  #album p{color:#ddd5f2;margin:0 0 12px;font-weight:600}
+  #photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:460px}
+  .ph{background:#fff;padding:6px 6px 22px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.3);position:relative}
+  .ph:nth-child(odd){transform:rotate(-2deg)}.ph:nth-child(even){transform:rotate(2deg)}
+  .ph div{aspect-ratio:1;width:100%;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  .ph img{height:88%;max-width:92%;object-fit:contain}
+  .ph span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:12px;font-weight:800}
+  .ph.no div{background:#e9e3f3!important}.ph.no img{filter:brightness(0) opacity(.18)}
+  #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:var(--cream);border-radius:22px;padding:16px 20px;font-weight:800;font-size:17px;text-align:center;opacity:0;transition:all .3s;pointer-events:none;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:80vw}
+  #toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #toast img{display:block;margin:0 auto 6px;height:70px}
+</style>
+</head>
+<body>
+<header>
+  <div class="pill"><img src="a/star.webp" alt=""><span id="stars">0</span></div>
+  <div class="hb">
+    <button class="ib" id="bAlbum"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 8"/></svg>Album</button>
+    <button class="ib" id="bSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  </div>
+</header>
+<div id="wrap"><div id="st"><img class="bg" src="a/hotel_bg.webp" alt=""><img id="car" src="a/car.webp" alt=""></div></div>
+<div id="story"><img id="sImg" src="a/f12.webp" alt=""><div id="sTxt"></div></div>
+<div id="album"><h2>Sleepy Photo Album</h2><p id="aP"></p><div id="photos"></div><button class="ib" id="aBack" style="margin-top:16px">Back to the hotel</button></div>
+<div id="toast"></div>
+<script src="../sfx/sfx.js"></script>
+<script>
+const NAMES=['Bear','Sheep','Otter','Mouse','Koala','Red panda','Seal pup','Beluga','Alpaca','Cat','Puppy','Bunny','Duckling','Hedgehog'];
+const GUESTS=[0,1,2,3,4,5,6,7,8,9,10,12,13]; // Bunny (11) is our bellhop
+const COL={pink:['#f4b6c6','pink'],mint:['#b9dba8','mint'],purple:['#c9b6ea','purple']};
+const TALES=[
+ '"I walked all day through the meadow. I need a cozy bed!"','"Counting sheep is my job. Tonight I want to sleep!"','"The river was too loud. Is your hotel quiet?"',
+ '"I brought my own little pillow. Shh!"','"Long naps are my favorite thing in the world."','"I had a big adventure today. So sleepy..."',
+ '"The sea was chilly. A warm room, please!"','"I floated up from the cloud sea to stay here."','"My long neck needs a long sleep."',
+ '"I only sleep 16 hours a day. Just a short nap!"','"I chased the moon all evening. Woof, I am tired."','', '"My first trip alone! Can I have a nice room?"','"I am a little prickly, but very sweet."'];
+const ROOMS=[ // x,y,w,h in hotel image pixels; bed spot; floor line; wallpaper color
+ {id:'3A',x:75,y:390,w:353,h:262,bed:270,fy:645,col:'purple',cost:0},
+ {id:'3B',x:450,y:390,w:352,h:262,bed:640,fy:645,col:'mint',cost:25},
+ {id:'2A',x:75,y:712,w:353,h:262,bed:270,fy:968,col:'pink',cost:0},
+ {id:'2B',x:450,y:712,w:352,h:262,bed:640,fy:968,col:'purple',cost:60}];
+const LOBBY=1328, DOOR=180, ELEV=885, SHAFT=880, WAIT=[400,530,660];
+const SLEEP=[22000,30000]; // ms
+let S={stars:0, open:['3A','2A'], album:[], told:false};
+try{ const s=JSON.parse(localStorage.getItem('sd_hotel3')||'null'); if(s) S=Object.assign(S,s); }catch(e){}
+const save=()=>{ try{ localStorage.setItem('sd_hotel3',JSON.stringify(S)); }catch(e){} };
+const st=document.getElementById('st'), wrap=document.getElementById('wrap'); let K=1;
+function fit(){ K=Math.min(wrap.clientWidth/1024, wrap.clientHeight/1536); st.style.top=Math.max(0,wrap.clientHeight-1536*K)+'px'; st.style.transform=`translateX(-50%) scale(${K})`; }
+window.addEventListener('resize',fit);
+// rooms
+const R={};
+ROOMS.forEach(r=>{ const d=document.createElement('div'); d.className='room'; Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
+  d.innerHTML=`<div class="night"></div><div class="bar"><i></i></div><div class="ready"><img src="a/star.webp" alt="">Wake up</div>`;
+  st.appendChild(d); R[r.id]={r,el:d,guest:null}; d.onclick=()=>roomTap(r.id); });
+function drawRooms(){ for(const id in R){ const x=R[id], open=S.open.includes(id); let l=x.el.querySelector('.lock');
+  if(!open){ if(!l){ l=document.createElement('div'); l.className='lock'; x.el.appendChild(l);} l.innerHTML=`New room<button><img src="a/star.webp" alt="">${x.r.cost}</button>`; l.querySelector('button').onclick=e=>{e.stopPropagation(); unlock(id);} }
+  else if(l) l.remove();
+  x.el.classList.toggle('free', open && !x.guest); } }
+function unlock(id){ const x=R[id]; if(S.stars<x.r.cost){ SFX.play('nope',.4); say(11,`We need ${x.r.cost} stars to open this room. Keep welcoming guests!`); return; }
+  S.stars-=x.r.cost; S.open.push(id); save(); SFX.play('open',.6); SFX.play('sparkle',.5); drawRooms(); hud(); say(11,'A brand new room is ready. Let\'s welcome more friends!'); }
+// characters
+const chars=[];
+function makeChar(f,x,y,h){ const el=document.createElement('div'); el.className='ch'; el.innerHTML=`<img class="b" src="a/f${f+1}.webp" alt="">`; st.appendChild(el);
+  const c={f,x,y,h:h||220,el,path:[],speed:200,state:'',flip:false,done:null}; c.w=c.h*0.62; chars.push(c); place(c); return c; }
+function place(c){ c.el.style.width=c.w+'px'; c.el.style.height=c.h+'px'; c.el.style.transform=`translate(${c.x-c.w/2}px,${c.y-c.h}px)`+(c.flip?' scaleX(-1)':''); c.el.style.zIndex=Math.round(c.y); }
+function go(c,pts,cb){ c.path=pts.slice(); c.done=cb; c.el.classList.add('walk'); }
+let last=performance.now();
+function tick(t){ const dt=Math.min(.05,(t-last)/1000); last=t;
+  for(const c of chars){ if(!c.path.length) continue; const p=c.path[0]; const dx=p.x-c.x, dy=p.y-c.y, d=Math.hypot(dx,dy), s=c.speed*dt;
+    if(Math.abs(dx)>1) c.flip=dx<0;
+    if(d<=s){ c.x=p.x; c.y=p.y; c.path.shift(); if(!c.path.length){ c.el.classList.remove('walk'); const cb=c.done; c.done=null; cb&&cb(); } }
+    else { c.x+=dx/d*s; c.y+=dy/d*s; } place(c); }
+  for(const id in R){ const x=R[id]; if(x.guest&&x.guest.state==='sleep'){ const p=Math.min(1,(Date.now()-x.guest.t0)/x.guest.dur); x.el.querySelector('.bar i').style.width=(p*100)+'%';
+    if(p>=1){ x.guest.state='done'; x.el.classList.add('done'); SFX.play('sparkle',.4); } } }
+  requestAnimationFrame(tick); }
+requestAnimationFrame(tick);
+// elevator
+const car=document.getElementById('car'); const CARH=118*400/273, CAR_REST=LOBBY-CARH-110;
+car.style.left=(SHAFT-59)+'px'; car.style.top=CAR_REST+'px'; car.style.zIndex=1; car.style.opacity=0;
+let liftBusy=Promise.resolve();
+function lift(fromY,toY,rider){ // moves inside the shaft; hidden when resting at the lobby (behind the lobby door)
+  liftBusy=liftBusy.then(()=>new Promise(res=>{
+    const top=y=>y===LOBBY?CAR_REST:y-CARH;
+    car.style.transition='none'; car.style.top=top(fromY)+'px'; car.style.opacity=1; void car.offsetWidth;
+    const pass=rider? document.createElement('img'):null;
+    if(pass){ pass.src=`a/f${rider.f+1}.webp`; Object.assign(pass.style,{position:'absolute',width:'92px',left:(SHAFT-46)+'px',zIndex:2,transition:'top 1.3s ease-in-out',top:(top(fromY)+CARH-160)+'px'}); st.appendChild(pass); }
+    SFX.play('open',.35,.8);
+    requestAnimationFrame(()=>{ car.style.transition='top 1.3s ease-in-out'; car.style.top=top(toY)+'px'; if(pass) pass.style.top=(top(toY)+CARH-160)+'px'; });
+    setTimeout(()=>{ if(pass) pass.remove(); if(toY===LOBBY) car.style.opacity=0; SFX.play('pick',.4); res(); },1350);
+  }));
+  return liftBusy;
+}
+// staff: bunny bellhop strolls in the lobby
+const bunny=makeChar(11,700,LOBBY,220); bunny.speed=120;
+(function stroll(){ if(!bunny.path.length){ const x=300+Math.random()*450; go(bunny,[{x,y:LOBBY}],()=>setTimeout(stroll,1800+Math.random()*2500)); } })();
+// guests
+let selG=null; const waiting=[];
+function freeSlot(){ for(const x of WAIT) if(!waiting.some(g=>g.slot===x)) return x; return null; }
+function spawnGuest(){
+  if(waiting.length>=3) return;
+  const busy=new Set([...waiting.map(g=>g.f),...Object.values(R).filter(x=>x.guest).map(x=>x.guest.f)]);
+  const pool=GUESTS.filter(f=>!busy.has(f)); if(!pool.length) return;
+  const f=pool[Math.floor(Math.random()*pool.length)], slot=freeSlot(); if(slot===null) return;
+  const g=makeChar(f,DOOR,LOBBY); g.slot=slot; g.wish=['pink','mint','purple'][Math.floor(Math.random()*3)]; g.state='arrive'; waiting.push(g);
+  SFX.play('drop',.4,1.2);
+  go(g,[{x:slot,y:LOBBY}],()=>{ g.state='wait'; g.flip=false; place(g);
+    const w=document.createElement('div'); w.className='wish'; w.innerHTML=`<i style="background:${COL[g.wish][0]}"></i>`; g.el.appendChild(w);
+    say(f,`${TALES[f]} I'd love a ${COL[g.wish][1]} room.`); });
+  g.el.onclick=e=>{ e.stopPropagation(); if(g.state!=='wait') return; selG=g; chars.forEach(c=>c.el.classList.toggle('sel',c===g)); SFX.play('pick',.5);
+    for(const id in R) R[id].el.classList.toggle('pickme', S.open.includes(id)&&!R[id].guest);
+    say(11,`Pick a free room for ${NAMES[g.f]}. A ${COL[g.wish][1]} room makes them extra happy!`); };
+}
+function roomTap(id){
+  const x=R[id]; if(!S.open.includes(id)) return;
+  if(x.guest&&x.guest.state==='done'){ checkout(id); return; }
+  if(x.guest){ SFX.play('pick',.3); say(x.guest.f, x.guest.state==='sleep'? 'Zzz... (still sleeping)' : 'Almost in bed!'); return; }
+  if(!selG){ say(11,'Tap a guest in the lobby first, then tap a room.'); SFX.play('nope',.3); return; }
+  const g=selG; selG=null; chars.forEach(c=>c.el.classList.remove('sel')); for(const k in R) R[k].el.classList.remove('pickme');
+  waiting.splice(waiting.indexOf(g),1); const wl=g.el.querySelector('.wish'); wl&&wl.remove();
+  x.guest=g; g.room=id; g.state='go'; drawRooms(); SFX.play('place',.5);
+  const lug=document.createElement('img'); lug.className='lug'; lug.src='a/luggage.webp'; g.el.appendChild(lug);
+  go(g,[{x:ELEV,y:LOBBY}],()=>{ g.el.style.opacity=0; lift(LOBBY,x.r.fy,g).then(()=>{ g.x=SHAFT-70; g.y=x.r.fy; g.el.style.opacity=1; place(g);
+    go(g,[{x:x.r.bed,y:x.r.fy}],()=>{ lug.remove(); g.state='sleep'; g.t0=Date.now(); g.dur=SLEEP[0]+Math.random()*(SLEEP[1]-SLEEP[0]);
+      g.y=x.r.fy-60; g.h=190; g.w=190*.62; place(g); g.el.classList.add('sleeping'); x.el.classList.add('sleep');
+      for(let k=0;k<3;k++){ const z=document.createElement('i'); z.className='zz'; z.style.left=(x.r.bed-x.r.x+20)+'px'; z.style.top='70px'; z.style.animationDelay=(k*.8)+'s'; x.el.appendChild(z); }
+      SFX.play('done',.45,.8); say(g.f,'Good night... zzz'); lift(x.r.fy,LOBBY); }); }); });
+}
+function checkout(id){
+  const x=R[id], g=x.guest; x.el.classList.remove('done','sleep'); x.el.querySelectorAll('.zz').forEach(z=>z.remove()); g.el.classList.remove('sleeping');
+  g.h=220; g.w=220*.62; g.y=x.r.fy; place(g); g.state='leave'; SFX.play('toggle',.5);
+  const happy=g.wish===x.r.col, n=happy?12:6;
+  say(g.f, happy? `What a perfect ${COL[g.wish][1]} room! Best sleep ever!` : 'Thank you for a good night!');
+  if(!S.album.includes(g.f)){ S.album.push(g.f); setTimeout(()=>{ toast(`<img src="a/f${g.f+1}.webp">New photo for the album!<br>${NAMES[g.f]}`); SFX.play('sparkle',.6); },700); }
+  const r=x.el.getBoundingClientRect(); for(let k=0;k<Math.min(5,n);k++) setTimeout(()=>fly(r),k*90);
+  setTimeout(()=>{ S.stars+=n; save(); hud(); SFX.play('star',.55); },800);
+  go(g,[{x:SHAFT-70,y:x.r.fy}],()=>{ g.el.style.opacity=0; lift(x.r.fy,LOBBY,g).then(()=>{ g.x=ELEV; g.y=LOBBY; g.el.style.opacity=1; place(g);
+    go(g,[{x:DOOR-80,y:LOBBY}],()=>{ g.el.remove(); chars.splice(chars.indexOf(g),1); }); }); });
+  x.guest=null; drawRooms();
+}
+function fly(r){ const t=document.querySelector('header .pill').getBoundingClientRect(), f=document.createElement('img'); f.className='fly'; f.src='a/star.webp';
+  f.style.left=(r.left+r.width/2-23)+'px'; f.style.top=(r.top+r.height/2-23)+'px'; document.body.appendChild(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.left=(t.left+6)+'px'; f.style.top=(t.top+4)+'px'; f.style.transform='scale(.6)'; })); setTimeout(()=>f.remove(),760); }
+// story box, hud, album
+function say(f,t){ document.getElementById('sImg').src=`a/f${f+1}.webp`; document.getElementById('sTxt').innerHTML=`<b>${NAMES[f]}${f===11?' the bellhop':''}</b><br>${t}`; }
+function hud(){ document.getElementById('stars').textContent=S.stars; }
+const T=document.getElementById('toast'); function toast(h){ T.innerHTML=h; T.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>T.classList.remove('on'),1700); }
+document.getElementById('bAlbum').onclick=()=>{ const P=document.getElementById('photos'); P.innerHTML='';
+  GUESTS.forEach(f=>{ const has=S.album.includes(f), d=document.createElement('div'); d.className='ph'+(has?'':' no');
+    d.innerHTML=`<div style="background:${['#f4dbe3','#dcefd2','#e6dcf5'][f%3]}"><img src="a/f${f+1}.webp" alt=""></div><span>${has?NAMES[f]:'?'}</span>`; P.appendChild(d); });
+  document.getElementById('aP').textContent=`${S.album.length} of ${GUESTS.length} friends have stayed at Dreamland Hotel`;
+  document.getElementById('album').classList.add('on'); SFX.play('open',.5); };
+document.getElementById('aBack').onclick=()=>{ document.getElementById('album').classList.remove('on'); SFX.play('open',.4,.9); };
+function soundIcon(){ document.getElementById('sw').style.display=SFX.on?'':'none'; }
+document.getElementById('bSound').onclick=()=>{ SFX.toggle(); soundIcon(); };
+fit(); drawRooms(); hud(); soundIcon();
+say(11, S.told? 'Welcome back! Guests are on their way.' : 'Hi, I am Bunny, the bellhop! Sleepy friends are coming to Dreamland Hotel. Tap a guest, then tap a room.'); S.told=true; save();
+spawnGuest(); setTimeout(spawnGuest,2500);
+setInterval(()=>{ if(Math.random()<.7) spawnGuest(); },9000);
+window.__ready=true;
+</script>
+</body>
+</html>
